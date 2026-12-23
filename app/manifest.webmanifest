@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Deployed Library",
+  "short_name": "Deployed",
+  "description": "Explore AI in healthcare through use cases, articles and research.",
+  "lang": "en",
+  "start_url": "/healthcare",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f9f6f3",
+  "icons": [
+    { "src": "/icons/deployed-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/deployed-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -15,7 +15,7 @@ export function CorporateLink() {
       target="_blank"
       rel="noreferrer"
     >
-      Deployed.md <ArrowUpRight size={15} />
+      Deployed Labs <ArrowUpRight size={15} />
     </a>
   );
 }

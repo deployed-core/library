@@ -50,6 +50,33 @@ try {
   );
   await page.goto(origin);
   assert.equal(page.url(), origin + "/healthcare");
+  const manifestUrl = await page
+    .locator('link[rel="manifest"]')
+    .getAttribute("href");
+  assert.equal(manifestUrl, "/manifest.webmanifest");
+  const manifestResponse = await page.request.get(origin + manifestUrl);
+  assert.equal(manifestResponse.status(), 200);
+  const manifest = await manifestResponse.json();
+  assert.equal(manifest.start_url, "/healthcare");
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.scope, "/");
+  const appleIcon = await page
+    .locator('link[rel="apple-touch-icon"]')
+    .getAttribute("href");
+  for (const size of [180, 192, 512]) {
+    const src =
+      size === 180
+        ? appleIcon
+        : manifest.icons.find((icon) => icon.sizes === `${size}x${size}`)?.src;
+    assert.ok(src);
+    const icon = await page.request.get(origin + src);
+    assert.equal(icon.headers()["content-type"], "image/png");
+    const png = await icon.body();
+    assert.deepEqual(
+      [png.readUInt32BE(16), png.readUInt32BE(20)],
+      [size, size],
+    );
+  }
   assert.equal(
     await page.locator(".intro h1").textContent(),
     "AI in Healthcare",
