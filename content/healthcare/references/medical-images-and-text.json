@@ -1,0 +1,23 @@
+{
+  "slug": "medical-images-and-text",
+  "category": "healthcare",
+  "applications": [
+    "diagnostics"
+  ],
+  "kind": "article",
+  "title": "How medical AI models work with images and text",
+  "summary": "An overview of Google’s work on models for medical images and notes, including MedGemma.",
+  "source": "Google for Health",
+  "detail": "",
+  "avatar": "",
+  "cover": "/assets/imaging.webp",
+  "url": "https://health.google/ai-models/",
+  "body": "",
+  "tags": [
+    "Radiology"
+  ],
+  "published": true,
+  "added": 1797552000000,
+  "updated": 1797552000000,
+  "embeddable": true
+}

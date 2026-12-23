@@ -1,0 +1,23 @@
+{
+  "slug": "patient-message-drafts",
+  "category": "healthcare",
+  "applications": [
+    "engagement"
+  ],
+  "kind": "article",
+  "title": "Drafting replies in the patient inbox",
+  "summary": "Microsoft describes how health systems have used an integration with Epic to draft responses to patient messages.",
+  "source": "Microsoft Azure",
+  "detail": "",
+  "avatar": "",
+  "cover": "",
+  "url": "https://azure.microsoft.com/en-us/blog/healthcare-revolution-with-microsoft-azure-a-generative-ai-wellness-check/",
+  "body": "",
+  "tags": [
+    "Messaging"
+  ],
+  "published": true,
+  "added": 1796947200000,
+  "updated": 1796947200000,
+  "embeddable": false
+}

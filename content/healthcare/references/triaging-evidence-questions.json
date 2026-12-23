@@ -1,0 +1,23 @@
+{
+  "slug": "triaging-evidence-questions",
+  "category": "healthcare",
+  "applications": [
+    "decisions"
+  ],
+  "kind": "article",
+  "title": "Can language models answer clinicians’ questions?",
+  "summary": "Stanford researchers examine how to assess the usefulness of language models when clinicians look for evidence.",
+  "source": "Stanford HAI",
+  "detail": "",
+  "avatar": "",
+  "cover": "https://hai.stanford.edu/assets/images/2023-03/iStock-1419962921.jpg?v=1727894099",
+  "url": "https://hai.stanford.edu/news/how-well-do-large-language-models-support-clinician-information-needs",
+  "body": "",
+  "tags": [
+    "Evidence"
+  ],
+  "published": true,
+  "added": 1797206400000,
+  "updated": 1797206400000,
+  "embeddable": true
+}

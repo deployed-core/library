@@ -1,0 +1,31 @@
+import { ArrowUpRight } from "lucide-react";
+export function Brand() {
+  return (
+    <a className="brand" href="/healthcare" aria-label="AI in Healthcare">
+      <img src="/assets/logo.png" alt="Deployed" />
+      <span>Library</span>
+    </a>
+  );
+}
+export function CorporateLink() {
+  return (
+    <a
+      className="corporate"
+      href="https://deployed.md"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Deployed.md <ArrowUpRight size={15} />
+    </a>
+  );
+}
+export function Footer() {
+  return (
+    <footer>
+      <a href="https://deployed.md">© Deployed Labs</a>
+      <a href="/credits.txt" target="_blank" rel="noreferrer">
+        Image credits
+      </a>
+    </footer>
+  );
+}

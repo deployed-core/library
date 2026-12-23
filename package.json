@@ -1,0 +1,47 @@
+{
+  "name": "deployed-library",
+  "description": "A curated directory of enterprise AI use cases from Deployed, starting with healthcare.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deployed-core/library.git"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "wrangler pages dev out --ip 127.0.0.1",
+    "check": "next typegen && tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "add": "node --import tsx scripts/add.ts",
+    "test:browser": "node tests/browser.mjs",
+    "verify": "npm run check && npm test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "ipaddr.js": "^2.5.0",
+    "lucide-react": "^0.577.0",
+    "next": "^16.5.3",
+    "parse5": "^8.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
+  }
+}

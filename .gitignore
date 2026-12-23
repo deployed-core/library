@@ -1,0 +1,23 @@
+# Dependencies, build output and local tooling
+node_modules/
+.next/
+out/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
+
+# Local credentials and unpublished content
+.env*
+.dev.vars*
+data/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# Test output
+coverage/
+playwright-report/
+test-results/

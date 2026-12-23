@@ -1,0 +1,23 @@
+{
+  "slug": "clinical-trial-search",
+  "category": "healthcare",
+  "applications": [
+    "research"
+  ],
+  "kind": "article",
+  "title": "Finding trials for a research coordinator to review",
+  "summary": "The National Library of Medicine describes TrialGPT, an experimental tool that ranks candidate studies for human review using a de-identified summary.",
+  "source": "National Library of Medicine",
+  "detail": "",
+  "avatar": "",
+  "cover": "",
+  "url": "https://www.ncbi.nlm.nih.gov/research/trialgpt/faq/",
+  "body": "",
+  "tags": [
+    "Trial matching"
+  ],
+  "published": true,
+  "added": 1797033600000,
+  "updated": 1797033600000,
+  "embeddable": false
+}

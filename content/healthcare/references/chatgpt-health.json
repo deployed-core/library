@@ -1,0 +1,23 @@
+{
+  "slug": "chatgpt-health",
+  "category": "healthcare",
+  "applications": [
+    "engagement"
+  ],
+  "kind": "x",
+  "title": "Connecting personal records with ChatGPT Health",
+  "summary": "OpenAI introduces ChatGPT Health, where people can bring together information from their medical records and wellness apps.\n\nOne use case is preparing questions ahead of an appointment.",
+  "source": "OpenAI",
+  "detail": "@OpenAI",
+  "avatar": "",
+  "cover": "",
+  "url": "https://x.com/OpenAI/status/2008987566796640575",
+  "body": "",
+  "tags": [
+    "Patient portals"
+  ],
+  "published": true,
+  "added": 1797638400000,
+  "updated": 1797638400000,
+  "embeddable": true
+}

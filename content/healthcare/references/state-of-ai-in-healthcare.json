@@ -1,0 +1,24 @@
+{
+  "slug": "state-of-ai-in-healthcare",
+  "category": "healthcare",
+  "applications": [
+    "operations",
+    "diagnostics"
+  ],
+  "kind": "article",
+  "title": "State of AI in Healthcare",
+  "summary": "Deployed’s 2026 report compares adoption in hospitals, diagnostics providers, and clinics, with a closer look at India.",
+  "source": "Deployed",
+  "detail": "",
+  "avatar": "",
+  "cover": "https://www.deployed.md/assets/report-state-of-ai-in-healthcare-2026-preview.png",
+  "url": "https://www.deployed.md/report/state-of-ai-in-healthcare-2026",
+  "body": "",
+  "tags": [
+    "Report"
+  ],
+  "published": true,
+  "added": 1797292800000,
+  "updated": 1797292800000,
+  "embeddable": true
+}

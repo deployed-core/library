@@ -1,0 +1,42 @@
+{
+  "slug": "healthcare",
+  "title": "AI in Healthcare",
+  "description": "Explore how care teams, hospitals, and researchers use AI in clinical practice and everyday operations.",
+  "illustration": "/assets/hospital.webp",
+  "visible": true,
+  "updated": 1,
+  "applications": [
+    {
+      "id": "documentation",
+      "name": "Clinical documentation"
+    },
+    {
+      "id": "diagnostics",
+      "name": "Diagnostics & imaging"
+    },
+    {
+      "id": "engagement",
+      "name": "Patient engagement"
+    },
+    {
+      "id": "operations",
+      "name": "Hospital operations"
+    },
+    {
+      "id": "revenue",
+      "name": "Revenue cycle management"
+    },
+    {
+      "id": "research",
+      "name": "Drug discovery & research"
+    },
+    {
+      "id": "claims",
+      "name": "Insurance & claims"
+    },
+    {
+      "id": "decisions",
+      "name": "Clinical decision support"
+    }
+  ]
+}
