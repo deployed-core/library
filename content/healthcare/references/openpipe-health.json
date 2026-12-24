@@ -1,0 +1,25 @@
+{
+  "slug": "openpipe-health",
+  "category": "healthcare",
+  "applications": [
+    "operations"
+  ],
+  "kind": "x",
+  "title": "Openpipe lets AI agents search public US healthcare data",
+  "summary": "Openpipe lets people and AI agents search public US healthcare data. Its demo shows which Texas hospitals reported the most beds.",
+  "source": "Healthcare AI Guy",
+  "detail": "@HealthcareAIGuy",
+  "avatar": "",
+  "cover": "",
+  "url": "https://x.com/HealthcareAIGuy/status/2135047285570736379",
+  "body": "## TL;DR\n\n- The Centers for Medicare & Medicaid Services list hospital names and bed counts in separate files, so analysts have to match them before comparing hospitals.\n- [Openpipe](https://openpipe.health/) matches those files by hospital ID so an AI agent can rank hospitals by reported bed count in one query.\n- Health system planners comparing capacity across a region could spend less time reconciling spreadsheets.\n- [Healthcare AI Guy announced](https://x.com/HealthcareAIGuy/status/2135047285570736379) the launch with 106.9 million public records and an open-source pipeline.",
+  "tags": [
+    "Healthcare data",
+    "AI agents"
+  ],
+  "published": true,
+  "publishedAt": "2026-12-21T16:18:34.797Z",
+  "added": 1798111799609,
+  "updated": 1798111799609,
+  "embeddable": true
+}
