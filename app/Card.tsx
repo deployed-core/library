@@ -1,7 +1,8 @@
 "use client";
 import { Bookmark, Globe, ArrowUpRight, Play } from "lucide-react";
 import { type Category, applicationNames } from "../lib/categories";
-import { useState } from "react";
+import { cardSizes, mediaUrl, responsiveImage } from "../lib/media";
+import { useEffect, useRef, useState } from "react";
 import { readingTime, type Entry } from "../lib/model";
 
 export function XLogo() {
@@ -40,24 +41,63 @@ export function Mark() {
       height="16"
       className="mark"
       alt=""
-      src="/assets/mark.png"
+      src={mediaUrl("/assets/mark.png", 52)}
     />
   );
 }
-export function Cover({ src }: { src: string }) {
+function useNearbyImage(defer: boolean) {
+  // Native lazy loading can still fetch several screens of large publisher images.
+
+  const ref = useRef<HTMLImageElement>(null);
+  const [nearby, setNearby] = useState(false);
+  useEffect(() => {
+    const image = ref.current;
+    if (!image || !defer || nearby) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearby(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "360px" },
+    );
+    observer.observe(image);
+    return () => observer.disconnect();
+  }, [defer, nearby]);
+  return { ref, load: !defer || nearby };
+}
+export function Cover({
+  src,
+  card = false,
+  priority = false,
+}: {
+  src: string;
+  card?: boolean;
+  priority?: boolean;
+}) {
+  const { ref, load } = useNearbyImage(card && !priority);
   const [error, setError] = useState("");
   return src && error !== src ? (
     <img
       className="cover"
-      loading="lazy"
+      ref={ref}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
       referrerPolicy="no-referrer"
-      src={src}
+      {...(!load
+        ? {}
+        : responsiveImage(
+            src,
+            card ? cardSizes : "(max-width: 735px) 89vw, 620px",
+          ))}
       alt=""
       onError={() => setError(src)}
     />
   ) : null;
 }
 export function Source({ item }: { item: Entry }) {
+  const { ref, load } = useNearbyImage(Boolean(item.avatar));
   const [error, setError] = useState("");
   const social = item.kind === "x" || item.kind === "linkedin";
   if (social)
@@ -65,7 +105,8 @@ export function Source({ item }: { item: Entry }) {
       <div className="source social-source">
         {item.avatar && item.avatar !== error ? (
           <img
-            src={item.avatar}
+            ref={ref}
+            src={load ? item.avatar : undefined}
             loading="lazy"
             alt=""
             onError={() => setError(item.avatar)}
@@ -119,12 +160,14 @@ export function Save({ saved, save }: { saved: boolean; save: () => void }) {
 export function Card({
   item,
   category,
+  priority = false,
   saved = false,
   save,
   open,
 }: {
   item: Entry;
   category?: Category;
+  priority?: boolean;
   saved?: boolean;
   save?: () => void;
   open?: () => void;
@@ -132,7 +175,7 @@ export function Card({
   const social = item.kind === "x" || item.kind === "linkedin";
   return (
     <article className={"card " + (social ? "social" : "story")}>
-      {!social && <Cover src={item.cover} />}
+      {!social && <Cover card priority={priority} src={item.cover} />}
       <div className="content">
         <Source item={item} />
         {social ? (
@@ -140,7 +183,7 @@ export function Card({
             <p>{item.summary || item.title}</p>
             {item.cover && (
               <div className="social-cover">
-                <Cover src={item.cover} />
+                <Cover card priority={priority} src={item.cover} />
                 {item.cover.includes("videocover") && (
                   <Play size={28} fill="white" />
                 )}

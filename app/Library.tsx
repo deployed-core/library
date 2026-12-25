@@ -14,7 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { guides, guidePath, healthcareTitle } from "../lib/guides";
-import Markdown from "react-markdown";
+import dynamic from "next/dynamic";
+import { responsiveImage } from "../lib/media";
 import {
   type Entry,
   batchSize,
@@ -29,6 +30,7 @@ import { applicationNames, type Category } from "../lib/categories";
 import { Brand, CorporateLink, Footer } from "./Brand";
 import { ApplicationIcon } from "./Applications";
 
+const Markdown = dynamic(() => import("react-markdown"));
 const filters = ["all", ...kinds] as const;
 const icons = {
   all: <LayoutGrid size={16} />,
@@ -50,6 +52,12 @@ function useMasonry(items: Entry[]) {
       if (!element) return;
       const style = getComputedStyle(element);
       const columns = Number(style.getPropertyValue("--columns"));
+      // The phone layout is a single column and can use normal document flow.
+      if (columns === 1) {
+        element.style.height = "";
+        element.classList.add("arranged");
+        return;
+      }
       const gap = parseFloat(style.columnGap);
       const width = (element.clientWidth - gap * (columns - 1)) / columns;
       const heights = new Array<number>(columns).fill(0);
@@ -164,7 +172,7 @@ function Reader({
               </time>
             )}
           </div>
-          {!frame && <Cover src={item.cover} />}
+          {!frame && <Cover priority src={item.cover} />}
           {item.body && (
             <div className="prose">
               <Markdown
@@ -532,7 +540,11 @@ export default function Library({
           </div>
           {category.illustration && (
             <img
-              src={category.illustration}
+              loading="lazy"
+              {...responsiveImage(
+                category.illustration,
+                "(max-width: 1150px) 42vw, 495px",
+              )}
               alt=""
               referrerPolicy="no-referrer"
             />
@@ -667,8 +679,9 @@ export default function Library({
           </div>
         )}
         <div className="grid" ref={grid}>
-          {visible.map((item) => (
+          {visible.map((item, index) => (
             <Card
+              priority={index === 0 && !current}
               key={item.slug}
               category={category}
               item={item}

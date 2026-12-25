@@ -1,6 +1,6 @@
 import "@fontsource-variable/instrument-sans";
-import "@fontsource-variable/newsreader/standard.css";
-import "@fontsource-variable/newsreader/standard-italic.css";
+import "@fontsource-variable/newsreader/wght.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
 import "./styles.css";
 import type { Metadata } from "next";
 import { libraryOrigin } from "../lib/origin";
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "A curated collection of healthcare AI use cases, articles and social posts.",
   icons: {
-    icon: "/assets/mark.png",
+    icon: "/media/mark.png-52.webp",
     apple: {
       url: "/icons/deployed-180.png",
       sizes: "180x180",

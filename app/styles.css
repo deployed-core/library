@@ -829,6 +829,11 @@ iframe {
   }
   .grid {
     --columns: 1;
+    display: grid;
+  }
+  .arranged .card {
+    position: relative;
+    inset: auto !important;
   }
   .intro > img {
     display: none;

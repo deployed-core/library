@@ -1,9 +1,15 @@
+import { mediaUrl } from "../lib/media";
 import { guides, guidePath } from "../lib/guides";
 import { ArrowUpRight } from "lucide-react";
 export function Brand() {
   return (
     <a className="brand" href="/healthcare" aria-label="AI in Healthcare">
-      <img src="/assets/logo.png" alt="Deployed" />
+      <img
+        width={121}
+        height={26}
+        src={mediaUrl("/assets/logo.png", 364)}
+        alt="Deployed"
+      />
       <span>Library</span>
     </a>
   );

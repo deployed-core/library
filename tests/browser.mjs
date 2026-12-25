@@ -33,6 +33,38 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
   });
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+  });
+  const requests = [];
+  await phone.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    requests.push(url.pathname);
+    return route.continue();
+  });
+  await phone.goto(origin + "/healthcare");
+  await phone.waitForSelector(".arranged");
+  const lead = phone.locator(".card").first().locator("img.cover");
+  if (await lead.count()) {
+    assert.equal(await lead.getAttribute("loading"), "eager");
+    assert.equal(await lead.getAttribute("fetchpriority"), "high");
+  }
+  assert.ok(!requests.some((path) => path.includes("/hospital.webp")));
+  assert.ok(!requests.includes("/assets/logo.png"));
+  const localCover = phone.locator(
+    '.card:has(.hit[href="/healthcare/ambient-ai-scribes-pajama-time"]) img.cover',
+  );
+  if (await localCover.count()) {
+    await localCover.scrollIntoViewIfNeeded();
+    await localCover.evaluate((img) => img.decode());
+    const source = await localCover.evaluate((img) => img.currentSrc);
+    assert.ok(source.endsWith("-768.webp"));
+    assert.ok((await (await phone.request.get(source)).body()).length < 150000);
+  }
+  await phone.close();
   const page = await browser.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];
