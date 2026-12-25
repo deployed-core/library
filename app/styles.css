@@ -993,3 +993,30 @@ iframe {
 .guide small {
   color: var(--muted);
 }
+
+/* Before masonry runs, only the first row has a known position. Keep space
+   for later cards and reveal them as soon as their columns are assigned.
+   The fallback restores the regular grid if the app script fails to load. */
+@media (scripting: enabled) and (min-width: 591px) {
+  .grid:not(.arranged) > .card:nth-child(n + 5) {
+    animation: await-columns 1s step-end;
+  }
+}
+@media (scripting: enabled) and (min-width: 591px) and (max-width: 1150px) {
+  .grid:not(.arranged) > .card:nth-child(n + 4) {
+    animation: await-columns 1s step-end;
+  }
+}
+@media (scripting: enabled) and (min-width: 591px) and (max-width: 900px) {
+  .grid:not(.arranged) > .card:nth-child(n + 3) {
+    animation: await-columns 1s step-end;
+  }
+}
+@keyframes await-columns {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}

@@ -66,6 +66,14 @@ try {
   }
   await phone.close();
   const page = await browser.newPage();
+  await page.addInitScript(() => {
+    window.initialShift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) window.initialShift += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
   page.setDefaultTimeout(7000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -123,6 +131,18 @@ try {
     "https://library.deployed.md/healthcare",
   );
   await page.waitForSelector(".arranged");
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+  const shift = await page.evaluate(() => window.initialShift);
+  assert.ok(shift <= 0.1, "Desktop layout shifted by " + shift);
+  assert.equal(
+    await page.locator(".card:visible").count(),
+    await page.locator(".card").count(),
+  );
   const sitemap = await page.request.get(origin + "/sitemap.xml");
   const paths = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (match) => new URL(match[1]),
