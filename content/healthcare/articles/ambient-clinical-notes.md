@@ -17,6 +17,7 @@
     "Ambient AI"
   ],
   "published": true,
+  "publishedAt": "2026-12-20",
   "added": 1797724800000,
   "updated": 1797724800000,
   "embeddable": true

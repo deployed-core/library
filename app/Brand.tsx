@@ -1,3 +1,4 @@
+import { guides, guidePath } from "../lib/guides";
 import { ArrowUpRight } from "lucide-react";
 export function Brand() {
   return (
@@ -21,11 +22,25 @@ export function CorporateLink() {
 }
 export function Footer() {
   return (
-    <footer>
-      <a href="https://deployed.md">© Deployed Labs</a>
-      <a href="/credits.txt" target="_blank" rel="noreferrer">
-        Image credits
-      </a>
-    </footer>
+    <>
+      <div
+        className="reading-links"
+        role="navigation"
+        aria-label="Healthcare AI reading guides"
+      >
+        {guides.map((guide) => (
+          <a key={guide.slug} href={guidePath(guide.slug)}>
+            {guide.label}
+          </a>
+        ))}
+        <a href="/healthcare.xml">RSS feed</a>
+      </div>
+      <footer>
+        <a href="https://deployed.md">© Deployed Labs</a>
+        <a href="/credits.txt" target="_blank" rel="noreferrer">
+          Image credits
+        </a>
+      </footer>
+    </>
   );
 }

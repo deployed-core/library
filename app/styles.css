@@ -194,7 +194,7 @@ footer a:hover {
   border: none;
   font-size: 12px;
 }
-.intro h1 {
+.intro :is(h1, h2) {
   font-size: 38px;
   font-weight: 425;
   letter-spacing: -0.035em;
@@ -585,8 +585,24 @@ dialog[open] {
   font: 400 20px var(--serif);
   padding-top: 4px;
 }
-.tools small:not(:empty) {
-  padding: 0 6px;
+.copy-link:hover {
+  background: transparent;
+  color: #1a55c4;
+}
+.copy-status {
+  position: absolute;
+  right: 16px;
+  top: 100%;
+  background: white;
+  color: var(--muted);
+}
+.copy-status[data-success="true"] {
+  clip-path: inset(50%);
+}
+.copy-status[data-success="false"]:not(:empty) {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 .page {
   width: min(86%, 620px);
@@ -731,7 +747,7 @@ iframe {
   kbd {
     display: none;
   }
-  .intro h1 {
+  .intro :is(h1, h2) {
     font-size: 34px;
   }
   .intro p {
@@ -925,4 +941,50 @@ iframe {
   .intro p {
     font-size: 13px;
   }
+}
+
+.reading-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 42px;
+}
+.reading-links + footer {
+  margin-top: 16px;
+}
+.reading-links a:hover,
+.guide a:hover {
+  text-decoration: underline;
+}
+.guide {
+  max-width: 720px;
+  padding-top: clamp(32px, 6vw, 74px);
+}
+.guide h1 {
+  font-size: clamp(34px, 5vw, 50px);
+}
+.guide h2 {
+  font-size: 26px;
+  margin: 36px 0 12px;
+}
+.guide h3 {
+  font-size: 22px;
+  margin: 6px 0;
+}
+.guide p {
+  line-height: 1.65;
+  color: var(--body);
+}
+.guide ol {
+  padding: 0;
+  list-style: none;
+}
+.guide li {
+  border-top: 1px solid var(--line);
+  padding: 19px 0;
+}
+.guide small {
+  color: var(--muted);
 }

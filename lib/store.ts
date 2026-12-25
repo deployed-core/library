@@ -1,7 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { kinds, isWebUrl, socialLink, type Entry } from "./model";
+import {
+  byPublication,
+  kinds,
+  isWebUrl,
+  socialLink,
+  type Entry,
+} from "./model";
 import { defaultCategory, type Category } from "./categories";
 
 const asset = z
@@ -51,6 +57,10 @@ const schema = z
     avatar: asset,
     tags: z.array(z.string().trim().min(1).max(36)).max(10),
     published: z.boolean(),
+    publishedAt: z
+      .union([z.iso.date(), z.iso.datetime({ offset: true })])
+      .nullable()
+      .default(null),
     added: z.number(),
     updated: z.number(),
     embeddable: z.boolean(),
@@ -67,6 +77,8 @@ const schema = z
     } else if (entry.url) fail("An original article cannot have an embed URL.");
     if (entry.published && entry.kind === "original" && !entry.body.trim())
       fail("Write the article before publishing.");
+    if (entry.published && entry.kind === "original" && !entry.publishedAt)
+      fail("Set the original publication date.");
     if (entry.published && !entry.summary)
       fail("Add a short summary before publishing.");
   });
@@ -146,7 +158,7 @@ export function loadLibrary(root = join(process.cwd(), "content")) {
   }
   if (!directory.some((c) => c.slug === defaultCategory))
     throw Error("Missing Healthcare landing page.");
-  items.sort((a, b) => b.added - a.added || a.slug.localeCompare(b.slug));
+  items.sort(byPublication());
   return { directory, items };
 }
 

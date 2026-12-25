@@ -91,6 +91,93 @@ try {
     "https://library.deployed.md/healthcare",
   );
   await page.waitForSelector(".arranged");
+  const sitemap = await page.request.get(origin + "/sitemap.xml");
+  const paths = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (match) => new URL(match[1]),
+  );
+  const posts = paths.filter((url) =>
+    /^\/healthcare\/[^/]+$/.test(url.pathname),
+  );
+  const feedCount = posts.length;
+  const links = () =>
+    page
+      .locator(".card .hit")
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")));
+  assert.equal((await links()).length, Math.min(feedCount, 24));
+  for (let size = 24; size < feedCount; size += 24) {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const expected = Math.min(size + 24, feedCount);
+    await page.waitForFunction(
+      (count) => document.querySelectorAll(".card").length >= count,
+      expected,
+    );
+    assert.equal((await links()).length, expected);
+  }
+  const allLinks = await links();
+  assert.deepEqual(
+    allLinks,
+    posts.map((url) => url.pathname),
+  );
+  if (feedCount > 24) {
+    await page.locator(".card .hit").last().click();
+    await page.waitForSelector("dialog[open]");
+    await page.keyboard.press("Escape");
+    await page.waitForURL(origin + "/healthcare");
+    assert.deepEqual(await links(), allLinks);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.reload();
+    await page.waitForSelector(".arranged");
+    const lastTitle = await page.request
+      .get(origin + allLinks.at(-1))
+      .then((r) => r.text())
+      .then((html) =>
+        page.evaluate(
+          (html) =>
+            new DOMParser()
+              .parseFromString(html, "text/html")
+              .querySelector("#reader-title").textContent,
+          html,
+        ),
+      );
+    await page.getByLabel("Search library").fill(lastTitle);
+    await page.locator('.hit[href="' + allLinks.at(-1) + '"]').waitFor();
+    await page.getByTitle("Clear search").click();
+    await page.waitForFunction(
+      () => document.querySelectorAll(".card").length === 24,
+    );
+  }
+  const exported = [];
+  for (let i = 1; i <= Math.ceil(feedCount / 24); i++) {
+    const response = await page.request.get(
+      origin + "/feeds/healthcare/" + i + ".json",
+    );
+    const batch = await response.json();
+    assert.equal(batch.length, Math.min(24, feedCount - (i - 1) * 24));
+    exported.push(...batch);
+  }
+  const dated = exported.filter((entry) => entry.publishedAt);
+  const dates = dated.map((entry) => Date.parse(entry.publishedAt));
+  assert.deepEqual(
+    dates,
+    [...dates].sort((a, b) => b - a),
+  );
+  assert.deepEqual(exported.slice(0, dated.length), dated);
+  const oldest = dated.sort(
+    (a, b) =>
+      Date.parse(a.publishedAt) - Date.parse(b.publishedAt) ||
+      a.slug.localeCompare(b.slug),
+  )[0];
+  await page.getByLabel("Sort", { exact: true }).click();
+  await page.getByRole("button", { name: "Oldest" }).click();
+  await page.waitForFunction(
+    (slug) =>
+      document.querySelector(".card .hit")?.getAttribute("href") ===
+      "/healthcare/" + slug,
+    oldest.slug,
+  );
+  await page.getByLabel("Sort", { exact: true }).click();
+  await page.getByRole("button", { name: "Latest" }).click();
+  assert.deepEqual(await links(), allLinks.slice(0, 24));
   for (const width of [1440, 1152, 980, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 820 });
     await page.evaluate(() => document.fonts.ready);
@@ -165,19 +252,56 @@ try {
       path,
     );
   }
-  const sitemap = await page.request.get(origin + "/sitemap.xml");
-  const paths = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
-    (match) => new URL(match[1]),
+  const crawler = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 375, height: 800 },
+  });
+  await crawler.route("**/*", (route) =>
+    route.request().url().startsWith(origin) ? route.continue() : route.abort(),
   );
-  assert.equal(
-    paths.length,
-    1 +
-      (await page.evaluate(async () => {
-        const feed = await fetch("/healthcare");
-        return new DOMParser()
-          .parseFromString(await feed.text(), "text/html")
-          .querySelectorAll(".card").length;
-      })),
+  await crawler.goto(origin + "/healthcare");
+  const guideLinks = await crawler
+    .locator(".reading-links a[href*='/guides/']")
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")));
+  assert.equal(guideLinks.length, 4);
+  for (const href of guideLinks) {
+    await crawler.goto(origin + href);
+    assert.ok(await crawler.locator("h1").isVisible());
+    assert.ok(
+      await crawler.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    const links = await crawler
+      .locator(".guide li a")
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")));
+    assert.ok(links.length > 0);
+    if (href.endsWith("/archive")) assert.deepEqual(links, allLinks);
+  }
+  await crawler.goto(origin + "/healthcare/ambient-clinical-notes");
+  assert.ok(
+    await crawler.locator("article.page .prose h2").first().isVisible(),
+  );
+  assert.ok(
+    await crawler
+      .locator('article.page a[href="/healthcare/guides/doctors"]')
+      .isVisible(),
+  );
+  await crawler.close();
+  const rss = await page.request.get(origin + "/healthcare.xml");
+  assert.equal(rss.status(), 200);
+  assert.deepEqual(
+    await page.evaluate(
+      (xml) =>
+        Array.from(
+          new DOMParser()
+            .parseFromString(xml, "text/xml")
+            .querySelectorAll("item guid"),
+          (g) => g.textContent,
+        ),
+      await rss.text(),
+    ),
+    posts.slice(0, 50).map((p) => p.href),
   );
   const previews = new Set();
   for (const url of paths) {
@@ -188,7 +312,22 @@ try {
     assert.equal(meta.status(), 200);
     assert.equal(meta.headers()["x-content-type-options"], "nosniff");
     const html = await meta.text();
-    const preview = "/preview/" + url.pathname.split("/").pop() + ".png";
+    const schema = await page.evaluate((text) => {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      return JSON.parse(
+        doc.querySelector('script[type="application/ld+json"]').textContent,
+      );
+    }, html);
+    assert.equal(schema.url, url.href);
+    if (url.pathname.endsWith("/ambient-clinical-notes"))
+      assert.equal(schema["@type"], "Article");
+    if (url.pathname.endsWith("/chatgpt-health"))
+      assert.equal(schema["@type"], "WebPage");
+    const preview =
+      "/preview/" +
+      (url.pathname.includes("/guides/") ? "guide-" : "") +
+      url.pathname.split("/").pop() +
+      ".png";
     assert.ok(html.includes('rel="canonical" href="' + url.href + '"'));
     assert.ok(
       html.includes(
@@ -208,6 +347,34 @@ try {
   assert.equal(previews.size, paths.length);
   await page.goto(origin + "/healthcare/ambient-clinical-notes");
   await page.waitForSelector("dialog[open] .prose h2");
+  await page
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  const copyLink = page.getByRole("button", { name: "Copy link" });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    await copyLink.hover();
+    await page
+      .locator("dialog[open]")
+      .evaluate((dialog) =>
+        Promise.all(
+          dialog.getAnimations().map((animation) => animation.finished),
+        ),
+      );
+    const before = await copyLink.boundingBox();
+    await copyLink.click();
+    await copyLink.locator(".lucide-check").waitFor();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      page.url(),
+    );
+    assert.deepEqual(await copyLink.boundingBox(), before);
+    assert.equal(
+      await copyLink.evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgba(0, 0, 0, 0)",
+    );
+    await copyLink.locator(".lucide-check").waitFor({ state: "detached" });
+  }
   await page.getByTitle("Close", { exact: true }).click();
   await page.waitForURL(origin + "/healthcare");
   assert.equal(await page.locator(".collection-nav select").count(), 0);

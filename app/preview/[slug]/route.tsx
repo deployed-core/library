@@ -1,3 +1,4 @@
+import { guides } from "../../../lib/guides";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -8,7 +9,11 @@ import { libraryOrigin } from "../../../lib/origin";
 export const dynamic = "force-static";
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return [...categories(), ...entries()].map(({ slug }) => ({
+  return [
+    ...categories(),
+    ...entries(),
+    ...guides.map((g) => ({ slug: "guide-" + g.slug })),
+  ].map(({ slug }) => ({
     slug: slug + ".png",
   }));
 }
@@ -21,11 +26,12 @@ export async function GET(
   if (!file.endsWith(".png")) return new Response(null, { status: 404 });
   const slug = file.slice(0, -4);
   const entry = findEntry(slug);
+  const guide = guides.find((g) => "guide-" + g.slug === slug);
   const category = categories().find(
-    (c) => c.slug === (entry?.category ?? slug),
+    (c) => c.slug === (guide ? "healthcare" : (entry?.category ?? slug)),
   );
   if (!category) return new Response("Not found", { status: 404 });
-  const title = entry?.title || category.title;
+  const title = guide?.title || entry?.title || category.title;
   const cover = [entry?.cover, category.illustration].find(
     (src) => src && /^\/assets\/[\w-]+\.(webp|png|jpg)$/.test(src),
   );

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { lookup } from "node:dns/promises";
 import { get } from "node:https";
 import { isIP } from "node:net";
@@ -90,7 +91,24 @@ async function fetchPage(input: string) {
 }
 
 type Node = DefaultTreeAdapterMap["node"];
+const publicationDate = z.union([
+  z.iso.date(),
+  z.iso.datetime({ offset: true }),
+]);
+
+export function socialDate(url: string) {
+  const link = socialLink(url);
+  if (!link || link.id.length < 15 || link.id.length > 20) return null;
+  // Both post IDs encode milliseconds in the high bits, with different epochs.
+  const ms =
+    Number(BigInt(link.id) >> 22n) + (link.kind === "x" ? 1288834974657 : 0);
+  return ms >= Date.UTC(2006, 0, 1) && ms <= Date.now()
+    ? new Date(ms).toISOString()
+    : null;
+}
+
 export function metadata(html: string) {
+  let structuredDate: string | undefined;
   const meta: Record<string, string> = Object.create(null);
   const nodes: Node[] = [parse(html)];
   let avatar = "";
@@ -110,11 +128,38 @@ export function metadata(html: string) {
         )
           avatar = candidate;
       }
+      if (
+        node.tagName === "script" &&
+        node.attrs.some(
+          (a) => a.name === "type" && a.value === "application/ld+json",
+        )
+      ) {
+        const text = node.childNodes[0];
+        if (text && "value" in text) {
+          try {
+            const json = JSON.parse(text.value);
+            for (const record of [json]
+              .flat()
+              .flatMap((obj) => obj?.["@graph"] ?? obj)) {
+              if (
+                [record?.["@type"]]
+                  .flat()
+                  .some((type) => /Article$|^BlogPosting$|^Report$/.test(type))
+              )
+                structuredDate ??= publicationDate.safeParse(
+                  record.datePublished,
+                ).data;
+            }
+          } catch {
+            /* Ignore malformed publisher metadata. */
+          }
+        }
+      }
       if (node.tagName === "meta") {
         const attrs = Object.fromEntries(
           node.attrs.map((attr) => [attr.name, attr.value]),
         );
-        const key = attrs.property || attrs.name;
+        const key = attrs.property || attrs.name || attrs.itemprop;
         if (key && attrs.content)
           meta[key.toLowerCase()] ||= attrs.content.trim();
       }
@@ -132,6 +177,12 @@ export function metadata(html: string) {
         nodes.push(node.childNodes[i]);
   }
   return {
+    publishedAt:
+      publicationDate.safeParse(
+        meta["article:published_time"] || meta.datepublished || meta.pubdate,
+      ).data ??
+      structuredDate ??
+      null,
     title: meta["og:title"] || meta["twitter:title"] || title,
     summary:
       meta["og:description"] ||
@@ -166,6 +217,7 @@ export async function importLink(value: string) {
   const entry: Entry = {
     ...blank(),
     url: url.href,
+    publishedAt: socialDate(value),
     kind: social?.kind || "article",
     source: url.hostname.replace(/^www\./, ""),
   };
@@ -185,6 +237,7 @@ export async function importLink(value: string) {
   } else {
     const page = await fetchPage(social?.embed || url.href);
     const info = metadata(page.body);
+    entry.publishedAt ??= info.publishedAt;
     entry.title = info.title.slice(0, 180);
     entry.summary = info.summary.trim().slice(0, 1000);
     entry.embeddable = allowsFrame(page.headers);

@@ -10,6 +10,12 @@ The editorial team can send Astra a public link or an original article with a pr
 - Put public images in `public/assets/`. Reference them as `/assets/file.webp`. Each page has a 1200 × 630 PNG in `/preview/<slug>.png`. The build combines the title and source with local artwork, using the category illustration for remote covers.
 - Slugs must match filenames and be unique across the library. Keep them stable so bookmarks and shared links work. Use Unix milliseconds for `added` and `updated`. Update the latter when editing a post to refresh its share image URL.
 
+### Publication dates
+
+The feed displays 24 cards at a time. Latest and Oldest use the source’s original publication date in `publishedAt`. Use an ISO date such as `2026-01-07` or a timestamp with an explicit time zone. Keep this value unchanged when correcting or updating a post. Original articles require a publication date.
+
+The importer checks publication metadata and can recover timestamps from X and LinkedIn IDs. Verify the result against the source and use `--date=2026-01-07` to supply or correct a date. For undated references, keep `publishedAt` set to `null`. These appear after all dated entries in both directions.
+
 ### Import a link locally
 
 ```sh

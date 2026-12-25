@@ -13,8 +13,16 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { guides, guidePath, healthcareTitle } from "../lib/guides";
 import Markdown from "react-markdown";
-import { type Entry, kinds, labels, frameFor } from "../lib/model";
+import {
+  type Entry,
+  batchSize,
+  byPublication,
+  kinds,
+  labels,
+  frameFor,
+} from "../lib/model";
 import { Card, Cover, LinkedIn, Mark, Save, Source, XLogo } from "./Card";
 
 import { applicationNames, type Category } from "../lib/categories";
@@ -79,12 +87,14 @@ function Reader({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [copy, setCopy] = useState("");
+  const copyTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     const node = ref.current!;
     node.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      window.clearTimeout(copyTimer.current);
       node.close();
       document.body.style.overflow = previous;
     };
@@ -109,7 +119,8 @@ function Reader({
           </button>
           <span>{category.title}</span>
           <button
-            className="icon"
+            className="icon copy-link"
+            aria-label="Copy link"
             title="Copy link"
             onClick={async () => {
               try {
@@ -118,27 +129,40 @@ function Reader({
               } catch {
                 setCopy("Select the URL above");
               }
-              setTimeout(() => setCopy(""), 2200);
+              window.clearTimeout(copyTimer.current);
+              copyTimer.current = window.setTimeout(() => setCopy(""), 2200);
             }}
           >
             {copy === "Copied" ? <Check size={18} /> : <Link2 size={19} />}
-            <small role="status">{copy}</small>
           </button>
+          <small
+            role="status"
+            className="copy-status"
+            data-success={copy === "Copied"}
+          >
+            {copy}
+          </small>
           <Save save={save} saved={saved} />
         </div>
-        <div className="page">
+        <article className="page">
+          <noscript>
+            <style>{`main.wrap, .tools, header .search, header .links {display:none} dialog:not([open]) {display:block; position:static; max-height:none; margin:24px auto}`}</style>
+            <a href={"/" + category.slug}>← {category.title}</a>
+          </noscript>
           <h1 id="reader-title">{item.title}</h1>
           <p className="lede">{item.summary}</p>
           <div className="byline">
             <Source item={item} />
-            <time title="Added to the library">
-              {new Date(item.added).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-                timeZone: "UTC",
-              })}
-            </time>
+            {item.publishedAt && (
+              <time title="Published" dateTime={item.publishedAt}>
+                {new Date(item.publishedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                  timeZone: "UTC",
+                })}
+              </time>
+            )}
           </div>
           {!frame && <Cover src={item.cover} />}
           {item.body && (
@@ -187,24 +211,47 @@ function Reader({
               <span key={tag}>{tag}</span>
             ))}
           </div>
-        </div>
+          {category.slug === "healthcare" && (
+            <div
+              className="reading-links"
+              role="navigation"
+              aria-label="Related reading"
+            >
+              {guides
+                .filter((g) =>
+                  item.applications.some((id) => g.applications.includes(id)),
+                )
+                .map((g) => (
+                  <a key={g.slug} href={guidePath(g.slug)}>
+                    {g.title} →
+                  </a>
+                ))}
+              <a href="/healthcare">All healthcare AI updates →</a>
+            </div>
+          )}
+        </article>
       </div>
     </dialog>
   );
 }
 
 export default function Library({
-  items,
-  initial = "",
+  firstPage,
+  pageHeads,
+  allTopics,
+  initial,
   category,
   directory,
 }: {
-  items: Entry[];
-  initial?: string;
+  firstPage: Entry[];
+  pageHeads: string[];
+  allTopics: string[];
+  initial?: Entry;
   category: Category;
   directory: Category[];
 }) {
-  const [selected, select] = useState(initial);
+  const [selected, select] = useState(initial?.slug ?? "");
+  const [items, setItems] = useState(firstPage);
   const [query, search] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("all");
   const [menu, setMenu] = useState("");
@@ -221,7 +268,10 @@ export default function Library({
   const savedHere = items.some((item) => saved.includes(item.slug));
   const input = useRef<HTMLInputElement>(null);
   const actions = useRef<HTMLDivElement>(null);
-  const current = items.find((item) => item.slug === selected);
+  const Heading = selected ? "h2" : "h1";
+  const current =
+    items.find((item) => item.slug === selected) ??
+    (initial?.slug === selected ? initial : undefined);
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(savedKey) || "[]");
@@ -282,8 +332,9 @@ export default function Library({
   useEffect(() => {
     document.title = current
       ? current.title + " — Deployed Library"
-      : category.title + " — Deployed Library";
-  }, [current, category.title]);
+      : (category.slug === "healthcare" ? healthcareTitle : category.title) +
+        " — Deployed Library";
+  }, [current, category.title, category.slug]);
   function toggle(slug: string) {
     const next = saved.includes(slug)
       ? saved.filter((x) => x !== slug)
@@ -314,6 +365,20 @@ export default function Library({
     sort(0);
     setMenu("");
   }
+  const criteria = JSON.stringify([
+    query,
+    filter,
+    application,
+    topics,
+    onlySaved,
+    order,
+  ]);
+  const [windowSize, setWindowSize] = useState({ criteria, limit: batchSize });
+  const limit = windowSize.criteria === criteria ? windowSize.limit : batchSize;
+  useEffect(() => {
+    setWindowSize({ criteria, limit: batchSize });
+  }, [criteria]);
+
   const matches = items.filter((item) => {
     if (
       (onlySaved && !saved.includes(item.slug)) ||
@@ -324,6 +389,7 @@ export default function Library({
       (topics.length && !topics.some((t) => item.tags.includes(t)))
     )
       return false;
+    if (!query.trim()) return true;
     const text = [
       item.title,
       item.source,
@@ -341,10 +407,55 @@ export default function Library({
       .split(/\s+/)
       .every((term) => text.includes(term));
   });
-  if (order === 1) matches.reverse();
+  if (order === 1) matches.sort(byPublication(true));
   if (order === 2) matches.sort((a, b) => a.title.localeCompare(b.title));
-  const grid = useMasonry(matches);
-  const allTopics = [...new Set(items.flatMap((x) => x.tags))].sort();
+  const visible = matches.slice(0, limit);
+  const grid = useMasonry(visible);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const [loadError, setLoadError] = useState(false);
+  const pageIndex = Math.ceil(items.length / batchSize);
+  const hasMore = pageIndex < pageHeads.length;
+  // Read until the current window is full. Alternate sorts and topic counts need the entire archive.
+  const needsArchive = order !== 0 || menu === "topics";
+  const shouldFetch = hasMore && (needsArchive || matches.length < limit);
+  useEffect(() => {
+    if (!shouldFetch || loadError) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      const response = await fetch(
+        "/feeds/" + category.slug + "/" + (pageIndex + 1) + ".json",
+        { signal },
+      );
+      if (!response.ok) throw Error("Feed unavailable");
+      const page: Entry[] = await response.json();
+      if (page[0]?.slug !== pageHeads[pageIndex]) throw Error("Feed changed");
+      if (!signal.aborted) setItems((previous) => previous.concat(page));
+    }
+    load().catch(() => {
+      if (!signal.aborted) setLoadError(true);
+    });
+    return () => controller.abort();
+  }, [shouldFetch, loadError, category.slug, pageIndex, pageHeads]);
+
+  const canExpand =
+    matches.length > limit || (hasMore && !needsArchive && !shouldFetch);
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!node || !canExpand || selected || loadError) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          observer.disconnect();
+          setWindowSize({ criteria, limit: limit + batchSize });
+        }
+      },
+      { rootMargin: "0px 0px 420px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [criteria, limit, canExpand, selected, loadError]);
+
   function topic(t: string) {
     setTopics(
       topics.includes(t) ? topics.filter((x) => x !== t) : [...topics, t],
@@ -410,7 +521,9 @@ export default function Library({
                 </select>
               </div>
             )}
-            <h1>{onlySaved ? "Saved in " + category.title : category.title}</h1>
+            <Heading>
+              {onlySaved ? "Saved in " + category.title : category.title}
+            </Heading>
             <p>
               {onlySaved
                 ? "Your collection on this device."
@@ -554,7 +667,7 @@ export default function Library({
           </div>
         )}
         <div className="grid" ref={grid}>
-          {matches.map((item) => (
+          {visible.map((item) => (
             <Card
               key={item.slug}
               category={category}
@@ -565,7 +678,13 @@ export default function Library({
             />
           ))}
         </div>
-        {!matches.length && (
+        {canExpand && <div aria-hidden="true" ref={sentinel} />}
+        {loadError && (
+          <button className="primary" onClick={() => setLoadError(false)}>
+            Retry loading posts
+          </button>
+        )}
+        {!matches.length && !shouldFetch && !loadError && (
           <div className="empty">
             <h2>
               {onlySaved && !savedHere

@@ -5,12 +5,13 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  socialDate,
   publicAddress,
   metadata,
   allowsFrame,
   importLink,
 } from "../lib/import";
-import { socialLink, blank } from "../lib/model";
+import { socialLink, blank, byPublication } from "../lib/model";
 import { entries, findEntry, loadLibrary, categories } from "../lib/store";
 
 test("social post URLs use only supported hosts and post IDs", () => {
@@ -171,4 +172,58 @@ test("reviewed drafts produce a local reference and refuse to overwrite it", (t)
   assert.equal(result[0].url, draft.url);
   assert.equal(result[0].published, true);
   assert.match(run().stderr, /already published/);
+});
+
+test("publication dates take priority over library dates and undated sources stay last", () => {
+  const items = [
+    { ...blank(), slug: "unknown", added: 5 },
+    {
+      ...blank(),
+      slug: "earlier",
+      publishedAt: "2023-01-01T10:00:00+05:00",
+      added: 4,
+    },
+    {
+      ...blank(),
+      slug: "later",
+      publishedAt: "2023-01-01T06:00:00Z",
+      added: 2,
+    },
+  ];
+  assert.deepEqual(
+    items.sort(byPublication()).map((x) => x.slug),
+    ["later", "earlier", "unknown"],
+  );
+  assert.deepEqual(
+    items.sort(byPublication(true)).map((x) => x.slug),
+    ["earlier", "later", "unknown"],
+  );
+});
+test("extracts original publication dates, ignoring modified timestamps", () => {
+  assert.equal(
+    metadata('<meta property="article:modified_time" content="2025-01-01">')
+      .publishedAt,
+    null,
+  );
+  assert.equal(
+    metadata('<meta property="article:published_time" content="2024-02-14">')
+      .publishedAt,
+    "2024-02-14",
+  );
+  assert.equal(
+    metadata(
+      '<script type="application/ld+json">{"@graph":[{"@type":"NewsArticle","datePublished":"2020-01-01"}]}</script>',
+    ).publishedAt,
+    "2020-01-01",
+  );
+  assert.equal(
+    socialDate("https://x.com/OpenAI/status/2008987566796640575"),
+    "2026-01-07T19:42:15.765Z",
+  );
+  assert.equal(
+    socialDate(
+      "https://www.linkedin.com/posts/user-activity-7316512440156897281-CGHM",
+    ),
+    "2025-04-11T17:28:19.961Z",
+  );
 });

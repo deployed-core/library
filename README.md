@@ -43,6 +43,10 @@ Open [the local Healthcare feed](http://127.0.0.1:3000/healthcare). The site bui
 
 See [Contributing](CONTRIBUTING.md) for the editorial workflow, draft handling and review checklist.
 
+## Search and subscriptions
+
+The [search and publishing plan](docs/search.md) covers audience guides, editorial priorities and how to measure discovery. Each build refreshes the complete archive, sitemap and RSS feed.
+
 ## Deployment
 
 Next.js exports static HTML, assets and a sitemap to `out/`. The target domain is `library.deployed.md`. Once connected to GitHub, Cloudflare Pages builds `main` with `npm run build`. The [deployment guide](docs/deployment.md) covers the initial connection and DNS setup.

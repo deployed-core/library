@@ -17,6 +17,7 @@
     "Radiology"
   ],
   "published": true,
+  "publishedAt": null,
   "added": 1797552000000,
   "updated": 1797552000000,
   "embeddable": true

@@ -22,6 +22,7 @@ export type Entry = {
   body: string;
   tags: string[];
   published: boolean;
+  publishedAt: string | null;
   added: number;
   updated: number;
   embeddable: boolean;
@@ -42,6 +43,7 @@ export function blank(): Entry {
     body: "",
     tags: [],
     published: false,
+    publishedAt: null,
     added: 0,
     updated: 0,
     embeddable: true,
@@ -96,3 +98,16 @@ export function readingTime(entry: Entry) {
     " min read"
   );
 }
+
+// Keep undated sources at the end in either direction.
+export function byPublication(oldest = false) {
+  return (a: Entry, b: Entry) => {
+    const left = a.publishedAt;
+    const right = b.publishedAt;
+    if (Boolean(left) !== Boolean(right)) return left ? -1 : 1;
+    const delta = left && right ? Date.parse(left) - Date.parse(right) : 0;
+    return (oldest ? delta : -delta) || a.slug.localeCompare(b.slug);
+  };
+}
+
+export const batchSize = 24;

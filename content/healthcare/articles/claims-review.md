@@ -16,6 +16,7 @@
   "url": "",
   "tags": [],
   "published": true,
+  "publishedAt": "2026-12-16",
   "added": 1797379200000,
   "updated": 1797379200000,
   "embeddable": true

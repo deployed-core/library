@@ -9,6 +9,7 @@ async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      date: { type: "string" },
       application: { type: "string", multiple: true },
       publish: { type: "boolean" },
       "from-draft": { type: "string" },
@@ -39,6 +40,7 @@ async function main() {
       ...source,
       slug: values.slug ?? (draft || slugify(source.title)),
       applications: values.application ?? source.applications,
+      publishedAt: values.date ?? source.publishedAt,
       added: now,
       updated: now,
       published: !!values.publish,
